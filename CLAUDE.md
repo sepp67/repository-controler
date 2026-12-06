@@ -11,6 +11,8 @@
 
 ## 2. Autorité documentaire
 - Décisions V2 et arbitrages préparatoires : `docs/RC-LOT-02-registre-arbitrages.md`.
+- Arbitrages validés pendant RC-LOT-03 :
+  `docs/RC-LOT-03-registre-arbitrages.md`.
 - Spécifications historiques V1 (objet qualifié, non cible V2) : `docs/04E-…-v0_3.md`,
   `docs/06B-…-v0_2.md`, lues au tag `v1-baseline`.
 - Rapports historiques (`docs/lots/RC-LOT-01-audit.md`, rapport de consolidation RC-LOT-02) :
