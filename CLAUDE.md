@@ -1,56 +1,80 @@
-# CLAUDE.md — Repository Controller `reverse_proxy`
+# CLAUDE.md — Instructions transitoires RC-LOT-03 (qualification de la V1)
 
-## Contexte du projet
+> Statut : transitoire. Valable uniquement pendant RC-LOT-03, sur la branche `refactor-v2`.
+> Remplace intégralement le CLAUDE.md V1, qui reste accessible depuis le tag `v1-baseline`
+> et depuis `main`. Sera remplacé à l'entrée de RC-LOT-04 (PREP-06).
 
-Ce dépôt implémente un rôle Ansible unique, `reverse_proxy`, gérant deux
-reverse proxies Caddy (staging, production) pour l'infrastructure Lavallee.
-Il ne déploie **aucune** application — sa seule responsabilité est le routage
-HTTP/HTTPS déclaré dans `registry/`.
+## 1. Mission du dépôt pendant RC-LOT-03
+- L'unique objet de travail est la **qualification de la V1** telle que figée par le tag
+  `v1-baseline` (commit 7106c66). Aucune conception ni implémentation de la V2 n'est autorisée.
+- Livrable attendu : rapport de qualification V1 (nom et contenu : rapport RC-LOT-02, § 12.8).
 
-## Documents de référence — autorité absolue
+## 2. Autorité documentaire
+- Décisions V2 et arbitrages préparatoires : `docs/RC-LOT-02-registre-arbitrages.md`.
+- Spécifications historiques V1 (objet qualifié, non cible V2) : `docs/04E-…-v0_3.md`,
+  `docs/06B-…-v0_2.md`, lues au tag `v1-baseline`.
+- Rapports historiques (`docs/lots/RC-LOT-01-audit.md`, rapport de consolidation RC-LOT-02) :
+  non normatifs ; ils ne créent aucune exigence (GOV-09).
+- Toujours distinguer : (a) règle ou comportement historique V1 ; (b) décision cible V2.
+  Une règle V1 n'est jamais une exigence V2 du seul fait d'exister ; une décision V2 n'est
+  jamais un critère de conformité de la V1.
+- `docs/MIGRATION-NOTES.md` n'est pas une source d'adresses opérationnelles (SOT-03).
+- Ce fichier référence les documents applicables sans en dupliquer le contenu (GOV-11).
 
-- `docs/04E-proposition-architecture-reverse-proxy-claude-v0_3.md` — architecture technique. Seule source de vérité pour toute décision de conception. Ne jamais dévier sans validation humaine explicite.
-- `docs/06B-plan-developpement-deepseek-v0_2.md` — plan de développement. Fournit l'ordre des Epics/Features/Tasks, les critères d'acceptation, et la matrice de dépendances à respecter.
-- `docs/MIGRATION-NOTES.md` — faits vérifiés sur le dépôt source réel (`devops_staging_prod_infra`) et données d'infrastructure confirmées lors de l'analyse de migration.
+## 3. Gouvernance humaine
+- Aucune décision architecturale sans validation humaine (GOV-01).
+- Toute contradiction documentaire est signalée ; les actions concernées sont suspendues (GOV-02).
+- Aucune exigence n'est inventée pour combler une lacune (GOV-03).
+- QO-17 à QO-20 restent ouvertes : ne les traiter ni comme supprimées ni comme reconduites.
+- La clôture du lot relève exclusivement du responsable (GOV-10).
 
-Ces trois documents sont le produit d'un travail d'arbitrage humain approfondi
-(neuf arbitrages, dix-huit clarifications). Ils ne sont pas des brouillons —
-toute proposition de les modifier doit être signalée explicitement à
-l'opérateur, jamais appliquée silencieusement.
+## 4. Discipline Git
+- Interdictions permanentes : Claude ne réalise aucun commit, tag, push, merge, rebase, reset,
+  restore ni clean (GOV-04, GIT-05).
+- Claude est autorisé à exécuter les commandes Git de consultation. Toute opération modifiant
+  l'index, les références Git, l'historique ou l'état du dépôt par l'intermédiaire de Git relève
+  du responsable, sauf autorisation humaine explicite et compatible avec les interdictions
+  permanentes de GOV-04 et GIT-05.
+- La modification directe des fichiers expressément autorisés par une mission reste possible.
+  Elle ne vaut pas autorisation d'effectuer une opération Git modificatrice.
+- Le tag `v1-baseline` est immuable (GIT-03). Aucun fichier n'est modifié sur `main`.
+- Aucun composant historique de la V1 ne doit être modifié pendant RC-LOT-03 : code, playbooks,
+  rôles Ansible, templates, schémas, inventaires, déclarations, tests historiques, configuration
+  CI historique. Les éventuels scripts, fixtures et outils supplémentaires nécessaires à la
+  qualification doivent être distincts des composants historiques et faire l'objet d'une
+  autorisation dans la mission correspondante.
+- Le remplacement autorisé de CLAUDE.md sur `refactor-v2` et la production des livrables de
+  qualification sont des actions documentaires distinctes de cette protection.
 
-## Règles absolues (non négociables)
+## 5. Méthode de travail
+- Respect strict du périmètre du lot et de la mission (GOV-05).
+- Aucun composant historique de la V1 ne doit être modifié pendant RC-LOT-03. Les éventuels
+  scripts, fixtures et outils de qualification sont distincts des composants historiques et
+  autorisés par la mission correspondante (voir section 4).
+- Ne corriger **aucun** défaut historique pendant la qualification : un défaut est constaté,
+  documenté et classé, jamais corrigé, et jamais transformé en exigence de non-régression.
+- Ne pas produire ni intégrer de corpus de référence persistant avant la résolution de QO-30.
+  Les déclarations historiques peuvent être analysées hors ligne conformément à PREP-03, sans
+  modification ni duplication permanente non autorisée.
+- Classer chaque constat selon les six catégories du rapport RC-LOT-02, § 12.2.
+- Les données historiques ne sont pas corrigées pour les besoins de la qualification (SOT-02).
 
-1. **Aucun playbook ni tâche du rôle n'écrit jamais dans `registry/`** — ni ajout, ni modification, ni suppression, dans aucun mode d'exécution. Seul l'opérateur humain modifie le registre (édition manuelle, commit, push). C'est la règle la plus structurante de 04E (§ 9.4, ARCH-CAND-010/014) : ne jamais la contourner, même pour une commodité apparente (auto-complétion, génération de squelette de fiche, etc.).
-2. **Deux playbooks publics seulement** : `converge-proxy.yml` (convergence complète transactionnelle) et `converge-route.yml` (convergence ciblée, comportement PRESENT/ABSENT/no-op/incohérence). N'en créer aucun autre.
-3. **Aucun index ou fichier d'état persistant** sur la VM proxy en dehors des fragments Caddy eux-mêmes — principe de non-persistance des états dérivables (04E § 12, ARCH-CAND-022). L'identité d'un fragment repose exclusivement sur son nom de fichier et son en-tête auto-descriptif.
-4. **Un fragment Caddy par service publié**, jamais par route individuelle : `<project_name>__<service_id>.caddy`. Un fragment par route produit des adresses de site Caddy dupliquées et échoue à `caddy validate` (04E § 8.3, § 15).
-5. Le transport Caddy → backend reste **implicitement et exclusivement `http`** en V1. N'ajouter aucun champ `protocol` dans `backends[]`, même à titre d'option non utilisée.
-6. `project_name`, `service_id`, `route_id`, `backend_id` : format `[a-z0-9-]+` strict. **Le caractère `_` y est interdit** (condition nécessaire au nommage sans ambiguïté des fragments, 04E § 6.11/§ 8.3).
-7. Systèmes cibles : **Debian et Ubuntu exclusivement**. Toute tâche d'installation doit vérifier l'OS et échouer explicitement sinon (04E § 3.1, ARCH-CAND-027).
-8. Toute convergence, ciblée ou complète, doit d'abord vérifier la propreté Git de l'intégralité de `registry/<environment>/` (préflight, 04E § 9.5) — jamais seulement le fichier concerné.
-9. **Ne jamais exécuter un playbook contre `inventories/production/`** sans validation humaine explicite, préalable et séparée de toute session de développement.
+## 6. Sécurité opérationnelle
+- Tests opérationnels exclusivement dans le laboratoire autorisé : VM temporaires du Tuxedo,
+  avec des données de laboratoire isolées et fictives (SOT-04, EXT-06).
+- Les déclarations historiques ne servent qu'hors ligne (corpus de référence) ; jamais pour
+  déclencher une convergence vers une infrastructure réelle (PREP-03).
+- Aucune intervention sur une infrastructure réelle, en particulier aucun accès, même en
+  lecture seule, aux proxies Lavallée (PREP-05, GOV-06). Aucun playbook contre
+  `inventories/staging/` ou `inventories/production/`.
 
-## Discipline de travail
+## 7. Qualification
+- Chaque conclusion est appuyée par une preuve reproductible : commande, sortie, version
+  des outils, commit qualifié (GOV-07).
+- Distinguer : observé, démontré, annoncé mais non démontré, défaut, nouvelle garantie V2,
+  comportement abandonné par arbitrage.
 
-- Ne prends jamais de décision silencieuse sur un point non tranché par 04E ou 06B v0.2. En cas d'ambiguïté ou de contradiction, arrête-toi et pose la question plutôt que de choisir à la place de l'opérateur — c'est la méthode qui a produit ces deux documents, elle s'applique aussi à leur implémentation.
-- N'invente jamais de valeur d'infrastructure (IP, domaine, port, identifiant). Si une valeur nécessaire n'apparaît ni dans `docs/MIGRATION-NOTES.md`, ni dans `inventories/`, ni dans `registry/`, demande-la explicitement.
-- Suis l'ordre des Epics de 06B v0.2 (§ 9-10) : ne commence pas une Task dont une dépendance déclarée n'est pas satisfaite.
-- Chaque Task de 06B v0.2 porte des critères d'acceptation explicites (colonne « Critères d'acceptation ») — vérifie-les avant de considérer une Task terminée, et signale tout écart plutôt que de le corriger silencieusement dans la spécification.
-- Si l'implémentation d'une Task révèle une incohérence ou un cas non prévu par 04E/06B (comme cela s'est produit plusieurs fois durant leur rédaction — voir par exemple la révision du modèle de fragment en 04E § 15), documente-le clairement et propose une résolution à valider, sans trancher seul un point structurant.
-
-## État actuel du dépôt
-
-- `inventories/` — peuplé (staging + production), valeurs réelles confirmées par l'opérateur.
-- `registry/staging/` — **9 fiches réelles**, migrées depuis le dépôt source `devops_staging_prod_infra` et validées (unicité, cohérence `handler`/`backends`/`redirect`).
-- `registry/production/` — **3 fiches réelles** (`matrix-users`, `matrix-bridges`, `element-web`). Les 5 fiches restantes (`lavallee-website`, `facturier`, `nextcloud`, `keycloak`, `webcam`) sont **volontairement absentes** : leurs backends de production sont encore des placeholders `TODO` dans le dépôt source réel lui-même — voir `docs/MIGRATION-NOTES.md`. Ne jamais créer ces fiches avec des valeurs inventées ; demander confirmation des IP réelles à l'opérateur.
-- `playbooks/`, `roles/reverse_proxy/*`, `schemas/`, `tests/` — structure vide, à implémenter. Chaque répertoire contient un `README.md` précisant ce qui y est attendu et la Task 06B v0.2 correspondante.
-
-## Prochaine étape suggérée
-
-Commencer par **EPIC-01** (06B v0.2 § 9-10) :
-1. `schemas/registry-entry.schema.json` (Task T1.2.1bis), validé contre les 12 fiches déjà présentes dans `registry/`.
-2. `roles/reverse_proxy/tasks/registry_load.yml` (Task T1.2.2bis).
-3. `roles/reverse_proxy/tasks/preflight.yml` (Task T1.3.1).
-
-Puis suivre l'ordre EPIC-02 → EPIC-09 tel que défini en 06B v0.2 § 6/§ 13/§ 14
-(stratégie de séquencement, dépendances, chemin critique).
+## 8. Rapports de mission
+- Exposer les défauts, limites, hypothèses et décisions non validées (GOV-08).
+- Indiquer ce qui n'a pas été vérifié et pourquoi.
+- Terminer par `git status --short` et un contrôle explicite des fichiers non suivis.
